@@ -1,0 +1,179 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Librairie{% endblock %}
+
+{% block body %}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+<style>
+  :root{
+    --sb-bg:#166a5d;
+    --sb-text:#ffffff;
+    --sb-muted:rgba(255,255,255,.75);
+    --sb-hover:rgba(255,255,255,.10);
+    --sb-active:rgba(255,255,255,.18);
+  }
+
+  body{ margin:0; }
+
+  .sidebar{
+    background: var(--sb-bg);
+    color: var(--sb-text);
+    padding: 1.75rem 1rem;
+    height: 100vh;
+    display:flex;
+    flex-direction:column;
+    overflow-y:auto;
+  }
+
+  .sidebar .brand{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    margin-bottom: 1.25rem;
+  }
+
+  .sidebar .nav-link{
+    color: var(--sb-text);
+    border-radius: 10px;
+    padding: .65rem .75rem;
+    display:flex;
+    align-items:center;
+    gap:.65rem;
+    margin-bottom: .35rem;
+    text-decoration:none;
+  }
+  .sidebar .nav-link:hover{ background: var(--sb-hover); color: var(--sb-text); }
+  .sidebar .nav-link.active{ background: var(--sb-active); font-weight: 600; }
+
+  .sidebar .divider{
+    margin: 1rem 0;
+    border-top: 1px solid rgba(255,255,255,.18);
+  }
+
+  .sidebar .logout{
+    margin-top:auto;
+    color: var(--sb-muted);
+    font-size:.95rem;
+    text-decoration:none;
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    padding:.65rem .75rem;
+    border-radius:10px;
+  }
+  .sidebar .logout:hover{ background: var(--sb-hover); color: var(--sb-text); }
+
+  .mobile-topbar{
+    background:#fff;
+    padding:.5rem .75rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  }
+
+  .offcanvas.sidebar{ width: 300px; }
+  .offcanvas.sidebar .offcanvas-header{
+    border-bottom: 1px solid rgba(255,255,255,.18);
+  }
+</style>
+
+<div class="container-fluid">
+  <div class="row">
+
+    <!-- Mobile topbar -->
+    <div class="d-md-none mobile-topbar">
+      <div class="d-flex align-items-center justify-content-between">
+        <button class="btn btn-outline-secondary" type="button"
+                data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar"
+                aria-controls="mobileSidebar">
+          <i class="bi bi-list"></i>
+        </button>
+        <div class="flex-grow-1 text-center">
+          <img src="{{ asset('images/logoBlanc.svg') }}" alt="logo" width="46" style="opacity:0; position:absolute;">
+        </div>
+        <span style="width:42px;"></span>
+      </div>
+    </div>
+
+    <!-- Desktop sidebar -->
+    <aside class="d-none d-md-flex col-md-3 col-lg-2 sidebar min-vh-100">
+      <a class="brand" href="#">
+        <img src="#" alt="logo" width="70">
+      </a>
+
+      <nav class="nav flex-column">
+        <a class="nav-link {{ app.request.attributes.get('_route') starts with 'app_chat' ? 'active' : '' }}"
+           href="#">
+          <i class="bi bi-chat-dots"></i>
+          <span>Chat</span>
+        </a>
+
+        <a class="nav-link {{ app.request.attributes.get('_route') starts with 'app_library' ? 'active' : '' }}"
+           href="#">
+          <i class="bi bi-collection"></i>
+          <span>Librairie</span>
+        </a>
+      </nav>
+
+      <div class="divider"></div>
+
+      <a href="#" class="logout">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Déconnexion</span>
+      </a>
+    </aside>
+
+    <!-- Main content -->
+    <main class="col p-4" style="height:100vh; overflow-y:auto;">
+      <h2 class="text-center text-muted mb-5 mt-3">Nouveau Document</h2>
+
+        {{ form_start(form, { attr: { enctype: 'multipart/form-data' } }) }}
+    <div class="mb-3">
+      {{ form_label(form.file, 'Document', { label_attr: { class: 'form-label fw-semibold' } }) }}
+      {{ form_widget(form.file, { attr: { class: 'form-control' } }) }}
+      {{ form_errors(form.file) }}
+      <div class="form-text">PDF / Word / Excel / PPT / Images (max 20 Mo).</div>
+    </div>
+
+    <button class="btn btn-primary" type="submit">Uploader</button>
+  {{ form_end(form) }}
+    </main>
+
+  </div>
+</div>
+
+<!-- Mobile sidebar (offcanvas) -->
+<div class="offcanvas offcanvas-start sidebar" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
+  <div class="offcanvas-header">
+    <div class="w-100 text-center">
+      <img src="{{ asset('images/logoBlanc.svg') }}" alt="logo" width="60">
+    </div>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+
+  <div class="offcanvas-body d-flex flex-column">
+    <nav class="nav flex-column">
+      <a class="nav-link" href="#">
+        <i class="bi bi-chat-dots"></i>
+        <span>Chat</span>
+      </a>
+
+      <a class="nav-link" href="#">
+        <i class="bi bi-collection"></i>
+        <span>Librairie</span>
+      </a>
+    </nav>
+
+    <div class="divider"></div>
+
+    <a href="#" class="logout">
+      <i class="bi bi-box-arrow-right"></i>
+      <span>Déconnexion</span>
+    </a>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+{% endblock %}

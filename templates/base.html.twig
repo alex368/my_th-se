@@ -1,17 +1,99 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+        {% block title %}Welcome!{% endblock %}
+    </title>
 
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
-    </head>
-    <body>
-        {% block body %}{% endblock %}
-    </body>
+    <!-- Favicon dezdze -->
+    <!-- Favicon pour navigateurs classiques -->
+<link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon/favicon-32x32.png') }}" />
+<link rel="icon" type="image/png" sizes="96x96" href="{{ asset('images/favicon/favicon-96x96.png') }}" />
+<link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/favicon/favicon-192x192.png') }}" />
+<link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon/favicon.svg') }}" />
+<link rel="shortcut icon" href="{{ asset('images/favicon/favicon.ico') }}" />
+
+<!-- Apple Touch Icon -->
+<link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}" />
+<meta name="apple-mobile-web-app-title" content="Fidelissimo" />
+
+    <!-- ✅ Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+    <!-- ✅ Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <!-- ✅ Prism.js (code highlighting) -->
+    <link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-vbscript.min.js"></script>
+
+    <!-- ✅ KaTeX (formules mathématiques) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/contrib/auto-render.min.js"></script>
+
+    {% block stylesheets %}
+        {{ encore_entry_link_tags('app') }}
+    {% endblock %}
+</head>
+
+<body>
+    {% block sidebar %}
+        {% if classroom is defined and classroom %}
+            {% include 'partials/_sidebar.html.twig'%}
+        {% endif %}
+    {% endblock %}
+
+    {% block navbar %}{% endblock %}
+    {% block body %}{% endblock %}
+
+    <!-- ✅ Bootstrap JS Bundle (inclut Popper.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+    <!-- ✅ TinyMCE (éditeur de texte) -->
+<script src="{{ asset('js/tinymce/tinymce.min.js') }}"></script>
+{% if app.user %}
+<script>
+    let idleTime = 0;
+
+    // Incrémenter chaque minute
+    const idleInterval = setInterval(timerIncrement, 600000); // 1 min
+
+    function timerIncrement() {
+        idleTime++;
+        if (idleTime >= 15) { // 15 minutes d'inactivité
+            window.location.href = "{{ path('app_logout') }}";
+        }
+    }
+
+    // Réinitialiser à chaque activité
+    function resetIdle() {
+        idleTime = 0;
+    }
+
+    document.addEventListener("mousemove", resetIdle);
+    document.addEventListener("keydown", resetIdle);
+    document.addEventListener("click", resetIdle);
+    document.addEventListener("scroll", resetIdle);
+
+    // Si l’utilisateur quitte l’onglet, on force la déconnexion rapide
+    document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+            idleTime = 1200; // simule une inactivité immédiate
+        } else {
+            idleTime = 0;
+        }
+    });
+</script>
+{% endif %}
+
+
+    {% block javascripts %}
+        {{ encore_entry_script_tags('app') }}
+        {% block importmap %}{% endblock %}
+    {% endblock %}
+</body>
 </html>

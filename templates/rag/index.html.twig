@@ -1,0 +1,57 @@
+{% extends 'rag/base.html.twig' %}
+{% block title %}Documents — RAG{% endblock %}
+
+{% block extra_style %}
+.book-card { transition: border-color .2s, transform .15s; text-decoration: none; display: block; color: inherit; }
+.book-card:hover { border-color: var(--accent); transform: translateY(-2px); color: inherit; }
+.book-icon { width: 44px; height: 44px; background: rgba(91,141,238,0.1); border: 1px solid rgba(91,141,238,0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; color: var(--accent); flex-shrink: 0; }
+.book-icon.ok { background: rgba(62,207,142,0.1); border-color: rgba(62,207,142,0.2); color: var(--success); }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.status-dot.ok  { background: var(--success); }
+.status-dot.nok { background: var(--warning); }
+{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+<div class="col-lg-7">
+    <div class="mb-4">
+        <h1 class="fw-semibold mb-1" style="font-size:1.4rem;"><i class="bi bi-folder2-open me-2" style="color:var(--accent)"></i>Documents disponibles</h1>
+        <p style="color:var(--text-muted);font-size:.9rem;">Sélectionnez un document pour poser des questions.</p>
+    </div>
+
+    {% if books_data is empty %}
+        <div class="card"><div class="card-body text-center py-5" style="color:var(--text-muted);">
+            <i class="bi bi-inbox" style="font-size:2.5rem;display:block;margin-bottom:1rem;"></i>
+            <p class="mb-1 fw-medium">Aucun document disponible</p>
+            <small>Importez un PDF puis lancez <code>app:rag:embed-book</code>.</small>
+        </div></div>
+    {% else %}
+        <div class="d-flex flex-column gap-3">
+        {% for item in books_data %}
+            {% set book = item.book %}
+            <a href="{{ path('rag_chat', {id: book.id}) }}" class="card book-card">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="book-icon {{ item.indexed ? 'ok' : '' }}">
+                        <i class="bi bi-file-earmark-{{ item.indexed ? 'check' : 'text' }}"></i>
+                    </div>
+                    <div class="flex-grow-1 overflow-hidden">
+                        <div class="fw-medium text-truncate">{{ book.title ?? book.originalFilename ?? ('Document #' ~ book.id) }}</div>
+                        <div style="color:var(--text-muted);font-size:.8rem;" class="mt-1 d-flex align-items-center gap-2">
+                            <span class="status-dot {{ item.indexed ? 'ok' : 'nok' }}"></span>
+                            {% if item.indexed %}
+                                <span style="color:var(--success);">{{ item.chunks }} chunks indexés</span>
+                            {% else %}
+                                <span style="color:var(--warning);">Non indexé</span>
+                            {% endif %}
+                            &nbsp;·&nbsp; ID {{ book.id }}
+                        </div>
+                    </div>
+                    <i class="bi bi-chevron-right" style="color:var(--text-muted)"></i>
+                </div>
+            </a>
+        {% endfor %}
+        </div>
+    {% endif %}
+</div>
+</div>
+{% endblock %}

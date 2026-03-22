@@ -1,0 +1,309 @@
+<head>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+    }
+
+    .sidebar {
+      background-color: #166a5d;
+      color: white;
+      padding: 2rem 1rem;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .sidebar a {
+      color: white;
+      text-decoration: none;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .sidebar h5 {
+      margin-top: 2rem;
+      font-size: 1rem;
+    }
+
+    .sidebar .logout {
+      margin-top: auto;
+      color: #cfd8dc;
+      font-size: 0.9rem;
+    }
+
+    .content {
+      padding: 2rem;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .stat-card {
+      padding: 1.5rem;
+      border-radius: 10px;
+      background: white;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 1.8rem;
+      font-weight: bold;
+    }
+
+    .stat-label {
+      color: #166a5d;
+      font-weight: 500;
+    }
+
+    .btn-blue {
+      background-color: #1e4f9a;
+      color: white;
+      border: none;
+      font-weight: 500;
+    }
+
+    .btn-blue:hover {
+      background-color: #163f7e;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container-fluid">
+    <div class="row">
+
+      <!-- Bouton Offcanvas (mobile only) -->
+      <div class="d-md-none bg-white p-2 shadow-sm">
+        <div class="d-flex justify-content-between align-items-center">
+          <button class="btn btn-outline-secondary" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar">
+            <i class="bi bi-list"></i>
+          </button>
+          <img src="{{ asset('images/logoBlanc.svg') }}" alt="logo" width="50" class="mx-auto">
+        </div>
+      </div>
+
+      <!-- Sidebar Desktop -->
+      <div class="d-none d-md-flex col-md-3 col-lg-2 flex-column p-3 sidebar min-vh-100">
+
+        <a href="{{ path('app_landing_page') }}" class="d-flex align-items-center mb-4 text-white text-decoration-none w-100">
+          <div class="text-center w-100">
+            <img src="{{ asset('images/logoBlanc.svg') }}" alt="logo" width="70" class="mx-auto d-block">
+          </div>
+        </a>
+   {% if is_admin_not_teacher_in_classroom(classroom) %}
+        <!-- Liens principaux -->
+        <a href="{{ path('app_dashboard', { id: classroom.code }) }}" class="nav-link text-white">
+          <i class="bi bi-speedometer2 me-2"></i> Dashboard
+        </a>
+        {% endif %}
+        {% if is_admin_in_classroom(classroom) %}
+        {% if is_admin_not_teacher_in_classroom(classroom) %}
+         {# {% if is_school_user(app.user) %} #}
+        <a href="{{ path('app_member_classroom', { id: classroom.code }) }}" class="nav-link text-white">
+          <i class="bi bi-people me-2"></i> Étudiant(s)
+        </a>
+        {# {% endif %} #}
+
+        <a href="{{ path('app_subject', { id: classroom.code }) }}" class="nav-link text-white">
+          <i class="bi bi-journal-bookmark me-2"></i> Matière(s)
+        </a>
+        {% endif %}
+
+        <a href="{{ path('app_llm_setting_show', { id: classroom.code }) }}" class="nav-link text-white">
+          <i class="bi bi-gear me-2"></i> Configuration
+        </a>
+{% endif %}
+        <a href="{{ path('app_calendar', { id: classroom.code }) }}" class="nav-link text-white">
+          <i class="bi bi-calendar-event me-2"></i> Calendrier
+        </a>
+   {% if is_admin_not_teacher_in_classroom(classroom) %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle text-white" href="#" id="dropdownCourses" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-easel me-2"></i> Cours
+          </a>
+          <ul class="dropdown-menu bg-dark border-0 shadow" aria-labelledby="dropdownCourses">
+            <li>
+            {# {% if is_school_user(app.user) %} #}
+              <a class="dropdown-item text-white bg-dark-hover" href="{{ path('app_list_course', { id: classroom.code, mode: 'collaboratif' }) }}">
+                🧑‍🤝‍🧑 Cours collaboratifs
+              </a>
+            {# {% endif %} #}
+            </li>
+            <li>
+              <a class="dropdown-item text-white bg-dark-hover" href="{{ path('app_list_course', { id: classroom.code, mode: 'individuel' }) }}">
+                👤 Cours individuels
+              </a>
+            </li>
+          </ul>
+        </li>
+        {% endif %}
+{% if is_teacher_in_classroom(classroom) %}
+    <a href="{{ path('app_classroom_teacher') }}" class="nav-link text-white">
+        <i class="bi bi-door-open me-2"></i> Classe
+    </a>
+{% else %}
+    <a href="{{ path('app_classroom') }}" class="nav-link text-white">
+        <i class="bi bi-door-open me-2"></i> Classe
+    </a>
+{% endif %}
+
+
+
+       
+
+
+        <a href="{{ path('app_profile', { id: app.user.id, code: classroom.code }) }}" class="nav-link text-white mb-2">
+          <i class="bi bi-person-circle me-2"></i> Profil
+        </a>
+          {% if is_admin_not_teacher_in_classroom(classroom) %}
+                <a href="{{ path('app_follow', { id: app.user.id, code: classroom.code }) }}" class="nav-link text-white mb-2">
+          <i class="bi-bar-chart-line me-2"></i> Mon suivi
+        </a>
+  {% endif %}
+
+  {% if is_teacher_in_classroom(classroom) %}
+           <a href="{{ path('app_member_student_classroom', { id: classroom.code }) }}" class="nav-link text-white mb-2">
+          <i class="bi-bar-chart-line me-2"></i> Suivi des étudiants
+        </a>
+{% endif %}
+           {% if is_admin_not_teacher_in_classroom(classroom) %}
+        {% if is_school_user(app.user) %}
+        <!-- === Collaboratif === -->
+        <h5 class="mt-4">Collaboratif</h5>
+        <div id="collab-group" class="nav flex-column">
+          {% for subject in sidebarData %}
+          {% set collabCourses = subject.courses|filter(c => c.mode == 'collaboratif') %}
+          {% if collabCourses is not empty %}
+          <a class="nav-link text-white d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#collab-subject-{{ subject.subjectId }}" role="button" aria-expanded="false" aria-controls="collab-subject-{{ subject.subjectId }}">
+            <span>{{ subject.subjectTitle }}</span>
+            <i class="bi bi-chevron-down"></i>
+          </a>
+          <div class="collapse ps-3" id="collab-subject-{{ subject.subjectId }}" data-bs-parent="#collab-group">
+            {% for course in collabCourses %}
+            <a href="{{ path('app_course', { id: course.id, code: classroom.code }) }}" class="nav-link text-white small py-1">
+              {{ course.title }}
+            </a>
+            {% endfor %}
+          </div>
+          {% endif %}
+          {% endfor %}
+        </div>
+        {% endif %}
+        <!-- === Individuel === -->
+        <h5 class="mt-4">Individuel</h5>
+        <div id="ind-group" class="nav flex-column">
+          {% for subject in sidebarData %}
+          {% set indCourses = subject.courses|filter(c => c.mode == 'individuel' and c.user.id == currentUser.id) %}
+          {% if indCourses is not empty %}
+          <a class="nav-link text-white d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#ind-subject-{{ subject.subjectId }}" role="button" aria-expanded="false" aria-controls="ind-subject-{{ subject.subjectId }}">
+            <span>{{ subject.subjectTitle }}</span>
+            <i class="bi bi-chevron-down"></i>
+          </a>
+          <div class="collapse ps-3" id="ind-subject-{{ subject.subjectId }}" data-bs-parent="#ind-group">
+            {% for course in indCourses %}
+            <a href="{{ path('app_course', { id: course.id, code: classroom.code }) }}" class="nav-link text-white small py-1">
+              {{ course.title }}
+            </a>
+            {% endfor %}
+          </div>
+          {% endif %}
+          {% endfor %}
+        </div>
+  {% endif %}
+        <!-- Déconnexion -->
+        <div class="mt-auto pt-4">
+          <a href="{{ path('app_logout') }}" class="logout d-flex align-items-center text-white text-decoration-none">
+            <i class="bi bi-box-arrow-right me-2"></i> Déconnexion
+          </a>
+        </div>
+      </div>
+
+
+
+      <!-- Offcanvas Sidebar Mobile -->
+<div class="offcanvas offcanvas-start sidebar" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
+  <div class="offcanvas-header border-bottom">
+    <div class="w-100 text-center">
+      <img src="{{ asset('images/logoBlanc.svg') }}" alt="logo" width="60">
+    </div>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+
+  <div class="offcanvas-body d-flex flex-column">
+    <!-- Liens simples -->
+    <a href="{{ path('app_dashboard', { id: classroom.code }) }}" class="nav-link text-white">
+      <i class="bi bi-speedometer2 me-2"></i> Dashboard
+    </a>
+
+    {% if is_admin_in_classroom(classroom) %}
+     {% if is_school_user(app.user) %}
+    <a href="{{ path('app_member_classroom', { id: classroom.code }) }}" class="nav-link text-white">
+      <i class="bi bi-people me-2"></i> Étudiant(s)
+    </a>
+    {% endif %}
+
+    
+
+    <a href="{{ path('app_subject', { id: classroom.code }) }}" class="nav-link text-white">
+      <i class="bi bi-journal-bookmark me-2"></i> Matière(s)
+    </a>
+    {% endif %}
+
+    <a href="{{ path('app_llm_setting_show', { id: classroom.code }) }}" class="nav-link text-white">
+      <i class="bi bi-gear me-2"></i> Configuration
+    </a>
+
+    <a href="{{ path('app_calendar', { id: classroom.code }) }}" class="nav-link text-white">
+      <i class="bi bi-calendar-event me-2"></i> Calendrier
+    </a>
+
+    <!-- Dropdown Cours -->
+    <div class="dropdown">
+      <a class="nav-link dropdown-toggle text-white" href="#" role="button" id="dropdownCoursesMobile" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-easel me-2"></i> Cours
+      </a>
+      <ul class="dropdown-menu bg-dark border-0 shadow" aria-labelledby="dropdownCoursesMobile">
+        <li>
+         {% if is_school_user(app.user) %}
+          <a class="dropdown-item text-white bg-dark-hover" href="{{ path('app_list_course', { id: classroom.code, mode: 'collaboratif' }) }}">
+            🧑‍🤝‍🧑 Cours collaboratifs
+          </a>
+          {% endif %}
+        </li>
+        <li>
+          <a class="dropdown-item text-white bg-dark-hover" href="{{ path('app_list_course', { id: classroom.code, mode: 'individuel' }) }}">
+            👤 Cours individuels
+          </a>
+        </li>
+      </ul>
+    </div>
+
+ 
+    {% if is_teacher_in_classroom(classroom) %}
+    <a href="{{ path('app_classroom_teacher') }}" class="nav-link text-white">
+        <i class="bi bi-door-open me-2"></i> Classe
+    </a>
+{% else %}
+    <a href="{{ path('app_classroom') }}" class="nav-link text-white">
+        <i class="bi bi-door-open me-2"></i> Classe
+    </a>
+{% endif %}
+
+
+    <a href="{{ path('app_profile', { id: app.user.id, code: classroom.code }) }}" class="nav-link text-white mb-3">
+      <i class="bi bi-person-circle me-2"></i> Profil
+    </a>
+
+    <!-- Déconnexion -->
+    <div class="mt-auto pt-3">
+      <a href="{{ path('app_logout') }}" class="logout d-flex align-items-center text-white text-decoration-none">
+        <i class="bi bi-box-arrow-right me-2"></i> Déconnexion
+      </a>
+    </div>
+  </div>
+</div>
+
+
+ 

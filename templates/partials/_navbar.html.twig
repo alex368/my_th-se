@@ -1,0 +1,66 @@
+<nav class="navbar navbar-expand-lg shadow-sm p-4 bg-white sticky-top" id="navbar_top">
+  <div class="container-fluid header">
+    <a class="navbar-brand order-0 me-auto" href="{{ path('app_landing_page') }}">
+      <img src="{{ asset('images/logo_home.svg') }}" class="img-fluid" alt="logo" width="100" />
+    </a>
+
+    <!-- Toggle button for mobile offcanvas -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar"
+      aria-controls="offcanvasNavbar" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+   
+
+    <!-- Offcanvas menu for mobile -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
+      <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="offcanvasNavbarLabel">Menu</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+
+      <div class="offcanvas-body">
+        <ul class="navbar-nav justify-content-end flex-grow-1 pe-3">
+          {% if not app.user %}
+          <li class="nav-item nav-item-spaced">
+            <a class="nav-link nav-link-custom" href="#outil">Notre Outil</a>
+          </li>
+          <li class="nav-item nav-item-spaced">
+            <a class="nav-link nav-link-custom" href="#communaute">Communauté</a>
+          </li>
+          <li class="nav-item nav-item-spaced">
+            <a class="nav-link nav-link-custom" href="#réseaux">Réseaux</a>
+          </li>
+          <li class="nav-item nav-item-spaced">
+            <a class="nav-link nav-link-custom" href="#newsletter">Newsletter</a>
+          </li>
+          <li class="nav-item nav-item-spaced">
+            <a class="nav-link nav-link-custom" href="page/blog.html">Blog</a>
+          </li>
+          {% endif %}
+        </ul>
+
+        <!-- Mobile-only buttons (inside offcanvas) -->
+        <div class="mt-4 d-lg-none d-flex flex-column gap-2">
+          {% if app.user %}
+             <a class="btn btn-warning text-white rounded-0" href="{{ path('app_classroom') }}">Salle de classe</a>
+            <a class="btn btn-danger" href="{{ path('app_logout') }}">Déconnexion</a>
+          {% else %}
+            <a class="btn btn-primary" href="{{ path('app_register') }}">Inscription</a>
+            <a class="btn btn-primary" href="{{ path('app_login') }}">Connexion</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+     <!-- Desktop buttons (hidden on mobile) -->
+    <div class="d-none d-lg-flex gap-2">
+      {% if app.user %}
+              <a class="btn btn-warning text-white rounded-0" href="{{ path('app_classroom') }}">Salle de classe</a>
+        <a class="btn btn-danger text-white rounded-0" href="{{ path('app_logout') }}">Déconnexion</a>
+      {% else %}
+        <a class="btn btn-primary" href="{{ path('app_register') }}">Inscription</a>
+        <a class="btn btn-primary" href="{{ path('app_login') }}">Connexion</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
