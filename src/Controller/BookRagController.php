@@ -113,8 +113,8 @@ final class BookRagController extends AbstractController
 
         $data     = json_decode($request->getContent(), true);
         $question = trim((string)($data['question'] ?? ''));
-        $topK     = max(1, min(20, (int)($data['topK'] ?? 8)));
-        $minScore = max(0.0, min(1.0, (float)($data['minScore'] ?? 0.20)));
+        $topK     = max(1, min(20, (int)($data['topK'] ?? 6)));
+        $minScore = max(0.0, min(1.0, (float)($data['minScore'] ?? 0.35)));
 
         if ($question === '') {
             return $this->json(['error' => 'Question vide.'], Response::HTTP_BAD_REQUEST);
